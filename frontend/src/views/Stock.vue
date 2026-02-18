@@ -1,13 +1,5 @@
-<!-- frontend/src/views/Stock.vue -->
 <template>
   <v-container>
-    <!-- Page Title -->
-    <!-- <v-row class="mb-4">
-      <v-col>
-        <h1 class="text-h5 font-weight-bold">Stock Management</h1>
-      </v-col>
-    </v-row> -->
-
     <!-- Action Bar -->
     <v-row class="mb-4">
       <v-col class="d-flex justify-end align-center">
@@ -22,8 +14,7 @@
           density="compact"
           class="mr-4"
           style="max-width: 350px"
-        ></v-text-field>
-
+        />
         <v-btn color="primary" @click="openDialog()" prepend-icon="mdi-plus"> Add Stock </v-btn>
       </v-col>
     </v-row>
@@ -38,27 +29,11 @@
         item-value="id"
         class="elevation-1 text-capitalize"
       >
-        <!-- Type Column with Image -->
         <template #item.type="{ item }">
-          <div class="d-flex align-center">
-            <v-img
-              v-if="item.type === 'jar'"
-              src="/images/jar.png"
-              alt="Jar"
-              width="40"
-              height="40"
-              class="mr-2"
-            />
-            <v-img
-              v-else-if="item.type === 'jug'"
-              src="/images/jug.png"
-              alt="Jug"
-              width="40"
-              height="40"
-              class="mr-2"
-            />
-          </div>
+          <v-img v-if="item.type === 'jar'" src="/images/jar.png" alt="Jar" width="40" height="40" />
+          <v-img v-else src="/images/jug.png" alt="Jug" width="40" height="40" />
         </template>
+
         <template #item.actions="{ item }">
           <v-btn icon @click="openDialog(item)">
             <v-icon>mdi-pencil</v-icon>
@@ -67,98 +42,69 @@
             <v-icon>mdi-delete</v-icon>
           </v-btn>
         </template>
-        <template #item.created_at="{ item }">
-          {{ formatDate(item.created_at) }}
-        </template>
 
-        <template #item.updated_at="{ item }">
-          {{ formatDate(item.updated_at) }}
-        </template>
+        <template #item.created_at="{ item }">{{ formatDate(item.created_at) }}</template>
+        <template #item.updated_at="{ item }">{{ formatDate(item.updated_at) }}</template>
       </v-data-table-virtual>
 
       <!-- Add/Edit Dialog -->
       <v-dialog v-model="dialog" max-width="500px" persistent>
         <v-card class="drop-shadow-lg rounded-lg pa-4">
-          <!-- Updated here -->
           <v-card-title class="text-h6">
-            <span class="text-h6">{{ isEdit ? 'Edit' : 'Add' }} Stock</span>
+            {{ isEdit ? 'Edit' : 'Add' }} Stock
           </v-card-title>
+
           <v-form ref="formRef">
             <v-card-text>
-              <!-- Type Selection with Images + Radio Buttons -->
-              <v-radio-group v-model="form.type" :rules="[rules.required]" class="text-center">
-                <div class="d-flex justify-space-around ">
-                  <div
-                    class="text-center"
-                    @click="form.type = 'jar'"
-                    style="cursor: pointer; width: 60px"
-                  >
-                    <img
-                      src="/images/jar.png"
-                      alt="Jar"
-                      height="80"
-                      :class="form.type === 'jar' ? 'border border-primary rounded' : ''"
-                    />
-                    <div class="mt-2 d-flex align-center justify-center">
-                      <v-radio
-                        label="Jar"
-                        value="jar"
-                        v-model="form.type"
-                        hide-details
-                        density="compact"
-                        color="primary"
-                        :rules="[rules.required]"
-                        class="flex-column"
-                      ></v-radio>
-                    </div>
+              <v-radio-group v-model="form.type" :rules="[rules.required]" class="text-center" @change="updatePreview">
+                <div class="d-flex justify-space-around">
+                  <div class="text-center" @click="form.type = 'jar'; updatePreview()" style="cursor: pointer; width: 60px">
+                    <img src="/images/jar.png" alt="Jar" height="80" :class="form.type === 'jar' ? 'border border-primary rounded' : ''" />
+                    <v-radio label="Jar" value="jar" hide-details density="compact" color="primary" />
                   </div>
-
-                  <div
-                    class="text-center"
-                    @click="form.type = 'jug'"
-                    style="cursor: pointer; width: 60px"
-                  >
-                    <img
-                      src="/images/jug.png"
-                      alt="Jug"
-                      height="80"
-                      :class="form.type === 'jug' ? 'border border-primary rounded' : ''"
-                    />
-                    <div class="mt-2 d-flex align-center justify-center">
-                      <v-radio
-                        label="Jug"
-                        value="jug"
-                        v-model="form.type"
-                        hide-details
-                        :rules="[rules.required]"
-                        density="compact"
-                        color="primary"
-                        class="flex-column"
-                      ></v-radio>
-                    </div>
+                  <div class="text-center" @click="form.type = 'jug'; updatePreview()" style="cursor: pointer; width: 60px">
+                    <img src="/images/jug.png" alt="Jug" height="80" :class="form.type === 'jug' ? 'border border-primary rounded' : ''" />
+                    <v-radio label="Jug" value="jug" hide-details density="compact" color="primary" />
                   </div>
                 </div>
               </v-radio-group>
-              <!-- Only show color field when type is jug -->
-              <div class="d-flex align-center mt-4">
-                <v-text-field
-                  v-if="form.type === 'jug'"
-                  label="Color"
-                  v-model="form.color"
-                  :rules="[rules.required]"
-                  variant="outlined"
-                  class="flex-grow-1 mr-4"
-                />
-                <v-text-field
-                  label="Quantity"
-                  type="number"
-                  v-model="form.quantity"
-                  :rules="[rules.required, rules.digitsOnly]"
-                  variant="outlined"
-                  class="flex-grow-1"
-                />
-              </div>
+
+              <v-text-field
+                v-if="form.type === 'jug'"
+                label="Color"
+                v-model="form.color"
+                :rules="[rules.required]"
+                variant="outlined"
+                class="mt-4"
+                @input="updatePreview"
+              />
+
+              <v-row>
+                <v-col cols="12" sm="6">
+                  <v-text-field
+                    label="Quantity to Add"
+                    type="number"
+                    v-model.number="form.quantity"
+                    :rules="[rules.required, rules.digitsOnly]"
+                    variant="outlined"
+                    class="mt-4"
+                    @input="updatePreview"
+                  />
+                </v-col>
+
+                <v-col cols="12" sm="6">
+                  <v-text-field
+                    v-if="form.type"
+                    label="Total (after save)"
+                    :model-value="calculatedTotal"
+                    readonly
+                    variant="outlined"
+                    class="mt-4"
+                  />
+                </v-col>
+              </v-row>
             </v-card-text>
+
             <v-card-actions>
               <v-spacer></v-spacer>
               <v-btn text @click="dialog = false">Cancel</v-btn>
@@ -168,7 +114,7 @@
         </v-card>
       </v-dialog>
 
-      <!-- Delete Confirmation Dialog -->
+      <!-- Delete Confirmation -->
       <v-dialog v-model="deleteDialog" max-width="400px" persistent>
         <v-card>
           <v-card-title class="text-h6">Confirm Delete</v-card-title>
@@ -181,13 +127,7 @@
         </v-card>
       </v-dialog>
 
-      <!-- Snackbar -->
-      <v-snackbar
-        v-model="snackbar.show"
-        :color="snackbar.color"
-        timeout="3000"
-        location="top right"
-      >
+      <v-snackbar v-model="snackbar.show" :color="snackbar.color" timeout="3000" location="top right">
         {{ snackbar.message }}
       </v-snackbar>
     </v-card>
@@ -207,60 +147,32 @@ const isEdit = ref(false)
 const stockList = ref([])
 const search = ref('')
 const deleteId = ref(null)
-// const file = ref(null)
 const formRef = ref(null)
 
-const formatDate = (dateString) => {
-  const date = new Date(dateString)
-  return date.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  })
-}
+const snackbar = ref({ show: false, message: '', color: 'success' })
+const showToast = (message, color = 'success') => (snackbar.value = { message, color, show: true })
 
-const snackbar = ref({
-  show: false,
-  message: '',
-  color: 'success',
-})
-
-const showToast = (message, color = 'success') => {
-  snackbar.value.message = message
-  snackbar.value.color = color
-  snackbar.value.show = true
-}
-
-const form = ref({
-  type: '',
-  color: '',
-  quantity: '',
-  id: null,
-})
+const form = ref({ id: null, type: '', color: '', quantity: '' })
+const previewTotal = ref(0)
 
 const headers = [
   { title: 'ID', key: 'id' },
   { title: 'Type', key: 'type' },
   { title: 'Color', key: 'color' },
   { title: 'Quantity', key: 'quantity' },
-  { title: 'Delivered Jars', key: 'delivered_jars' },
-  { title: 'Remaining Jars', key: 'remaining_jars' },
   { title: 'Actions', key: 'actions', sortable: false },
   { title: 'Updated At', key: 'updated_at' },
   { title: 'Created At', key: 'created_at' },
 ]
 
+const formatDate = (d) => new Date(d).toLocaleString('en-GB')
+
 const fetchStockItems = async () => {
   try {
-    const response = await axios.get(API)
-    let data = Array.isArray(response.data) ? response.data : response.data.items || []
-    stockList.value = data.sort((a, b) => b.id - a.id) // 👈 Sort by ID DESC
-  } catch (error) {
+    const { data } = await axios.get(API)
+    stockList.value = Array.isArray(data) ? data.sort((a, b) => b.id - a.id) : []
+  } catch (e) {
     showToast('Failed to fetch stock', 'error')
-    console.error('Fetch error:', error)
   }
 }
 
@@ -269,73 +181,54 @@ const openDialog = (item = null) => {
     form.value = { ...item }
     isEdit.value = true
   } else {
-    form.value = {
-      id: null,
-      type: '',
-      color: '',
-      quantity: '',
-    }
+    form.value = { id: null, type: '', color: '', quantity: '' }
     isEdit.value = false
   }
+  updatePreview()
   dialog.value = true
 }
 
-// Add/Edit Stock
+const updatePreview = () => {
+  if (!form.value.type) { previewTotal.value = 0; return }
+  if (form.value.type === 'jar') {
+    const existing = stockList.value.filter(s => s.type === 'jar')
+    const currentTotal = existing.reduce((s, i) => s + (i.quantity || 0), 0)
+    previewTotal.value = currentTotal + (Number(form.value.quantity) || 0)
+  } else if (form.value.type === 'jug') {
+    const existing = stockList.value.filter(s => s.type === 'jug' && (s.color || '').toLowerCase() === (form.value.color || '').toLowerCase())
+    const currentTotal = existing.reduce((s, i) => s + (i.quantity || 0), 0)
+    previewTotal.value = currentTotal + (Number(form.value.quantity) || 0)
+  }
+}
+
+const calculatedTotal = computed(() => previewTotal.value)
 
 const saveStock = async () => {
-  // validate form
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    showToast('Please fill required fields correctly', 'error')
-    return
-  }
+  if (!valid) { showToast('Please fill required fields correctly', 'error'); return }
 
   try {
-    const isAdding = !isEdit.value
-
-    // Prevent duplicate jug with same color (only for new entries)
-    if (
-      isAdding &&
-      form.value.type === 'jug' &&
-      stockList.value.some(
-        (item) =>
-          item.type === 'jug' && item.color?.toLowerCase() === form.value.color?.toLowerCase(),
-      )
-    ) {
-      showToast(`A jug with color "${form.value.color}" already exists.`, 'error')
-      return
-    }
-
-    // Prevent duplicate jar (only one Jar allowed)
-    if (
-      isAdding &&
-      form.value.type === 'jar' &&
-      stockList.value.some((item) => item.type === 'jar')
-    ) {
-      showToast(`A Jar already exists. You cannot add another.`, 'error')
-      return
-    }
-
-    // Payload for backend
-    const payload = {
-      type: form.value.type,
-      color: form.value.color || '',
-      quantity: form.value.quantity,
-    }
-
     if (isEdit.value) {
-      await axios.put(`${API}/${form.value.id}`, payload)
-      showToast('Stock updated successfully')
+      await axios.put(`${API}/${form.value.id}`, {
+        type: form.value.type,
+        color: form.value.type === 'jug' ? form.value.color : null,
+        quantity: form.value.quantity
+      })
+      showToast('Stock updated')
     } else {
-      await axios.post(API, payload)
-      showToast('Stock added successfully')
+      // Acts as a PURCHASE
+      await axios.post(API, {
+        type: form.value.type,
+        color: form.value.type === 'jug' ? form.value.color : null,
+        quantity: form.value.quantity
+      })
+      showToast('Stock added (purchase logged)')
     }
-
     dialog.value = false
-    fetchStockItems()
-  } catch (err) {
-    console.error('Save error:', err)
-    showToast('Something went wrong while saving.', 'error')
+    await fetchStockItems()
+  } catch (e) {
+    console.error(e)
+    showToast('Error saving stock', 'error')
   }
 }
 
@@ -347,20 +240,21 @@ const confirmDelete = (item) => {
 const performDelete = async () => {
   try {
     await axios.delete(`${API}/${deleteId.value}`)
-    deleteDialog.value = false
-    showToast('Stock deleted successfully')
+    showToast('Deleted successfully')
     await fetchStockItems()
-  } catch (error) {
-    showToast('Failed to delete stock', 'error')
-    console.error('Delete error:', error)
+  } catch (e) {
+    showToast('Error deleting', 'error')
   }
+  deleteDialog.value = false
 }
 
-const filteredStock = computed(() => {
-  return stockList.value.filter((item) =>
-    Object.values(item).some((val) => String(val).includes(search.value)),
+const filteredStock = computed(() =>
+  stockList.value.filter(item =>
+    Object.values(item).some(val => String(val ?? '')
+      .toLowerCase()
+      .includes(search.value.toLowerCase()))
   )
-})
+)
 
 onMounted(fetchStockItems)
 </script>
