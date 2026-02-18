@@ -136,7 +136,7 @@
   </v-dialog>
 
   <!-- Edit Customer Dialog -->
-  <v-dialog v-model="editDialog" max-width="500" persistent>
+  <v-dialog v-model="editDialog" max-width="650" persistent>
     <v-card class="pa-4 rounded-lg">
       <v-card-title class="text-h6">Edit Customer</v-card-title>
 
